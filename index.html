@@ -165,8 +165,12 @@ background:linear-gradient(to bottom,rgba(10,40,120,.25) 0%,rgba(10,40,120,.35) 
 <style>
 #teamview{display:none}
 body.team #homeview{display:none}body.team #teamview{display:block}
-.tband{background:radial-gradient(ellipse 70% 140% at 30% 0,#4f86f5 0,#1a5fe0 50%,#0d3aa8 100%);color:#fff;padding:28px 0 34px}
-.back{display:inline-block;color:#fff;opacity:.85;font-weight:600;margin-bottom:18px;text-underline-offset:5px}
+.tband{background:linear-gradient(to bottom,rgba(8,30,95,.35) 0%,rgba(8,30,95,.55) 45%,rgba(8,30,95,.92) 100%),var(--timg,none) center 35%/cover no-repeat,radial-gradient(ellipse 70% 140% at 30% 0,#4f86f5 0,#1a5fe0 50%,#0d3aa8 100%);color:#fff;padding:28px 0 34px;min-height:clamp(260px,38vw,380px);display:flex;flex-direction:column;justify-content:flex-end}
+.tband .wrap{width:100%}
+.tt{display:flex;align-items:center;gap:14px}
+.tlogo{width:clamp(48px,7vw,64px);height:auto;aspect-ratio:1;border-radius:50%;flex:none;box-shadow:0 6px 20px rgba(0,0,0,.4)}
+.tband h1,.tband .meta{text-shadow:0 2px 14px rgba(0,0,0,.5)}
+.back{display:inline-block;color:#fff;opacity:.9;font-weight:600;margin-bottom:auto;padding-bottom:18px;text-underline-offset:5px;text-shadow:0 1px 8px rgba(0,0,0,.5)}
 .back:hover{opacity:1;text-decoration:underline}
 .tband h1{font-size:clamp(40px,7vw,70px)}
 .tband .meta{display:flex;flex-wrap:wrap;gap:6px 22px;margin-top:10px;opacity:.92;align-items:center}
@@ -184,9 +188,9 @@ body.team #homeview{display:none}body.team #teamview{display:block}
 .subh{font-size:14px;font-weight:700;color:var(--mute);margin:0 0 10px;letter-spacing:.06em;text-transform:uppercase}
 </style>
 <div id="teamview">
-  <div class="tband"><div class="wrap">
+  <div class="tband" id="tband"><div class="wrap">
     <a class="back" href="#teams">← All teams</a>
-    <h1 id="tName"></h1>
+    <div class="tt"><img class="tlogo" src="logo.jpg" alt="HoopFarm crest"><h1 id="tName"></h1></div>
     <div class="meta" id="tMeta"></div>
   </div></div>
   <div class="wrap">
@@ -292,6 +296,7 @@ function renderHome(){
 
 function renderTeam(t,tab){
   $('tName').textContent=t.name;
+  $('tband').style.setProperty('--timg',t.img&&/^[\w.-]+$/.test(t.img)?`url(${t.img})`:'none');
   $('tMeta').innerHTML=`${metaBits(t)||'<span>Season info coming soon</span>'}${owner?`<button class="ed" data-act="team" data-team="${esc(t.id)}">Edit team</button>`:''}`;
   if(tab==='results')tab='schedule';
   $('tabs').innerHTML=[['roster','Roster'],['schedule','Schedule &amp; Results']].map(k=>`<a href="#t-${esc(t.id)}-${k[0]}" class="${k[0]===tab?'on':''}">${k[1]}</a>`).join('');
