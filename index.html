@@ -83,7 +83,9 @@ background:linear-gradient(to bottom,rgba(10,40,120,.25) 0%,rgba(10,40,120,.35) 
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:24px}
 .phw{position:relative}
 .na{position:absolute;top:12px;left:12px;background:rgba(11,16,32,.85);color:#fff;font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;padding:6px 12px;border-radius:99px}
-.cat.off .ph{filter:grayscale(.85) brightness(.85)}
+.full{position:relative;overflow:hidden;background:#0b1020}
+.full::before{content:"";position:absolute;inset:-20px;background:var(--bg) center/cover;filter:blur(18px) brightness(.7)}
+.full img{position:relative;display:block;height:100%;width:100%;object-fit:contain}
 .cat.off:hover{border-color:var(--line);box-shadow:none}
 .lnk.dis{color:var(--mute);cursor:not-allowed;text-decoration:none!important}
 .div{font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--blue);margin-bottom:4px}
@@ -245,7 +247,7 @@ dialog::backdrop{background:rgba(8,14,30,.55);backdrop-filter:blur(4px)}
 <div class="toast" id="toast" hidden></div>
 
 <script id="seed" type="application/json">
-{"teams": [{"id": "u9", "name": "HoopFarm 8–9U", "short": "8–9U", "coach": "", "img": "team89.jpg", "practice": {"days": "", "time": "", "place": ""}, "roster": [], "events": [], "focus": ["Ball handling and dribbling", "Defensive stance and footwork", "Passing and shooting form", "Fundamentals that build confidence"], "pos": "35%"}, {"id": "u12", "name": "HoopFarm 11–12U", "short": "11–12U", "coach": "", "img": "team1112.jpg", "practice": {"days": "", "time": "", "place": ""}, "roster": [], "events": [], "focus": ["Game-speed drills", "Skills in game scenarios", "Reading the defense and making decisions", "Team offense and defense"], "pos": "10%"}, {"id": "u16", "name": "HoopFarm 15–16U", "short": "15–16U", "division": "HS Division", "coach": "", "img": "team1516.jpg", "banner": "team1516_full.jpg", "pos": "38%", "active": false, "focus": ["Advanced skill work for high school players", "Game IQ: reads, spacing and decision making", "High-intensity drills and conditioning", "Competing at the high school level"], "practice": {"days": "", "time": "", "place": ""}, "roster": [], "events": []}], "posts": []}
+{"teams": [{"id": "u9", "name": "HoopFarm 8–9U", "short": "8–9U", "coach": "", "img": "team89.jpg", "practice": {"days": "", "time": "", "place": ""}, "roster": [], "events": [], "focus": ["Ball handling and dribbling", "Defensive stance and footwork", "Passing and shooting form", "Fundamentals that build confidence"], "pos": "35%"}, {"id": "u12", "name": "HoopFarm 11–12U", "short": "11–12U", "coach": "", "img": "team1112.jpg", "practice": {"days": "", "time": "", "place": ""}, "roster": [], "events": [], "focus": ["Game-speed drills", "Skills in game scenarios", "Reading the defense and making decisions", "Team offense and defense"], "pos": "10%"}, {"id": "u16", "name": "HoopFarm 15–16U", "short": "15–16U", "division": "HS Division", "coach": "", "img": "team1516.jpg", "banner": "team1516_full.jpg", "pos": "38%", "active": false, "focus": ["Advanced skill work for high school players", "Game IQ: reads, spacing and decision making", "High-intensity drills and conditioning", "Competing at the high school level"], "practice": {"days": "", "time": "", "place": ""}, "roster": [], "events": [], "fit": "full"}], "posts": []}
 </script>
 
 <script>
@@ -271,7 +273,7 @@ const metaBits=t=>[res(t).length?`<span>Record <b>${rec(t)}</b></span>`:'',t.ros
 const team=id=>DATA.teams.find(t=>t.id===id);
 function toast(m){const t=$('toast');t.textContent=m;t.hidden=false;clearTimeout(toast.h);toast.h=setTimeout(()=>t.hidden=true,2600)}
 
-function art(t){if(t.img&&/^[\w.-]+$/.test(t.img))return `<img class="ph photo" src="${t.img}" alt="${esc(t.name)} players on the court" loading="lazy">`;return `<svg class="ph" viewBox="0 0 320 180" role="img" aria-label="${esc(t.name)}">
+function art(t){if(t.fit==='full'&&t.banner&&/^[\w.-]+$/.test(t.banner))return `<div class="ph full" style="--bg:url(${t.banner})"><img src="${t.banner}" alt="${esc(t.name)} players" loading="lazy"></div>`;if(t.img&&/^[\w.-]+$/.test(t.img))return `<img class="ph photo" src="${t.img}" alt="${esc(t.name)} players on the court" loading="lazy">`;return `<svg class="ph" viewBox="0 0 320 180" role="img" aria-label="${esc(t.name)}">
   <defs><radialGradient id="g${esc(t.id)}" cx="50%" cy="100%" r="90%"><stop offset="0" stop-color="#2f6ff0"/><stop offset=".65" stop-color="#0d2f86"/><stop offset="1" stop-color="#07123a"/></radialGradient></defs>
   <rect width="320" height="180" fill="url(#g${esc(t.id)})"/>
   <g fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="1.5"><path d="M30 180v-40a130 62 0 0 1 260 0v40"/><rect x="115" y="110" width="90" height="70"/><path d="M130 110a30 30 0 0 1 60 0"/></g>
@@ -292,7 +294,7 @@ function renderHome(){
     ${t.division?`<div class="div">${esc(t.division)}</div>`:''}<h4>${esc(t.name)}</h4>
     <div class="meta">${metaBits(t)}</div>
     ${(t.focus||[]).length?`<div class="fk">What we focus on</div><ul class="focus">${t.focus.map(f=>`<li>${esc(f)}</li>`).join('')}</ul>`:''}
-    ${off&&!owner?`<div class="cl"><span class="lnk dis" aria-disabled="true">Not active yet</span></div>`:`<div class="cl"><a class="lnk" href="#t-${esc(t.id)}-roster">Roster <span aria-hidden="true">→</span></a><a class="lnk" href="#t-${esc(t.id)}-schedule">Schedule &amp; Results <span aria-hidden="true">→</span></a></div>`}
+    ${off&&!owner?`<div class="cl"><span class="lnk dis" aria-disabled="true">Not active</span></div>`:`<div class="cl"><a class="lnk" href="#t-${esc(t.id)}-roster">Roster <span aria-hidden="true">→</span></a><a class="lnk" href="#t-${esc(t.id)}-schedule">Schedule &amp; Results <span aria-hidden="true">→</span></a></div>`}
     </div></article>`}).join('');
   const all=DATA.teams.flatMap(t=>up(t).map(e=>({e,t}))).sort((a,b)=>pd(a.e.d)-pd(b.e.d));
   $('allSched').innerHTML=all.length?all.map(x=>evRow(x.e,x.t,true)).join(''):'<div class="empty">No games scheduled yet. Check back soon.</div>';
@@ -317,7 +319,7 @@ function renderTeam(t,tab){
 
 function render(){
   const h=location.hash.slice(1)||'home',m=h.match(/^t-(\w+)-(roster|schedule|results)$/);let t=m&&team(m[1]);
-  if(t&&t.active===false&&!owner){t=null;history.replaceState(null,'','#teams');toast('That team is not active yet.')}
+  if(t&&t.active===false&&!owner){t=null;history.replaceState(null,'','#teams');toast('That team is not active.')}
   document.body.classList.toggle('team',!!t);
   if(t)renderTeam(t,m[2]);else renderHome();
   document.querySelectorAll('[data-nav]').forEach(a=>a.classList.toggle('on',t?a.dataset.nav==='teams':a.dataset.nav===h));
