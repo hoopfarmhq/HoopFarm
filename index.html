@@ -95,7 +95,13 @@ background:linear-gradient(to bottom,rgba(10,40,120,.25) 0%,rgba(10,40,120,.35) 
 .pk{font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--blue);width:100%}
 .pband{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px;background:var(--soft);border:1px solid var(--line);border-left:4px solid var(--blue);border-radius:12px;padding:14px 16px;margin-bottom:24px;max-width:900px}
 .pband b{font-size:18px}.pband span{color:var(--mute)}.pband .ed{margin-left:auto}
-.cl{display:flex;flex-wrap:wrap;gap:8px 26px;padding-top:14px;border-top:1px solid var(--line)}
+.cl{display:flex;flex-direction:column;margin-top:auto;border-top:1px solid var(--line)}
+.cl .lnk{display:flex;justify-content:space-between;align-items:center;min-height:50px;border-bottom:1px solid var(--line)}
+.cl .lnk:last-child{border-bottom:0;padding-bottom:0}
+.fk{font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--mute);margin-bottom:6px}
+.focus{margin:0 0 18px;padding-left:20px;color:var(--ink)}
+.focus li{margin:3px 0}
+.focus li::marker{color:var(--blue)}
 .addrow{margin-top:18px}
 .abtn{border:1px dashed var(--blue);background:#fff;color:var(--blue);border-radius:10px;padding:10px 16px;font-weight:700;font-size:14px}
 .abtn:hover{background:#eef4ff}
@@ -228,7 +234,7 @@ dialog::backdrop{background:rgba(8,14,30,.55);backdrop-filter:blur(4px)}
 <div class="toast" id="toast" hidden></div>
 
 <script id="seed" type="application/json">
-{"teams": [{"id": "u9", "name": "HoopFarm 8–9U", "short": "8–9U", "coach": "", "img": "team89.jpg", "practice": {"days": "", "time": "", "place": ""}, "roster": [], "events": []}, {"id": "u12", "name": "HoopFarm 11–12U", "short": "11–12U", "coach": "", "img": "team1112.jpg", "practice": {"days": "", "time": "", "place": ""}, "roster": [], "events": []}], "posts": []}
+{"teams": [{"id": "u9", "name": "HoopFarm 8–9U", "short": "8–9U", "coach": "", "img": "team89.jpg", "practice": {"days": "", "time": "", "place": ""}, "roster": [], "events": [], "focus": ["Ball handling and dribbling", "Defensive stance and footwork", "Passing and shooting form", "Fundamentals that build confidence"]}, {"id": "u12", "name": "HoopFarm 11–12U", "short": "11–12U", "coach": "", "img": "team1112.jpg", "practice": {"days": "", "time": "", "place": ""}, "roster": [], "events": [], "focus": ["Game-speed drills", "Skills in game scenarios", "Reading the defense and making decisions", "Team offense and defense"]}], "posts": []}
 </script>
 
 <script>
@@ -271,12 +277,11 @@ function evRow(e,t,showTeam){
   <div><h3>${showTeam?esc(t.short)+' · ':''}${esc(e.title)}</h3><p>${esc(e.at)}</p></div><div class="right">${right}${ed}</div></div>`}
 
 function renderHome(){
-  $('cards').innerHTML=DATA.teams.map(t=>{const n=up(t)[0];return `<article class="cat">${art(t)}<div class="body">
+  $('cards').innerHTML=DATA.teams.map(t=>{return `<article class="cat">${art(t)}<div class="body">
     <h4>${esc(t.name)}</h4>
     <div class="meta">${metaBits(t)}</div>
-    <div class="prac"><span class="pk">Team practice</span>${prTxt(t)?`<b>${esc(prTxt(t))}</b>${pr(t).place?`<span>${esc(pr(t).place)}</span>`:''}`:'<span>Practice times coming soon</span>'}</div>
-    <p>${n?'Next: <b style="color:var(--ink)">'+esc(n.title)+'</b> · '+fmt(n.d):'No games scheduled yet.'}</p>
-    <div class="cl"><a class="lnk" href="#t-${esc(t.id)}-roster">Roster</a><a class="lnk" href="#t-${esc(t.id)}-schedule">Schedule</a><a class="lnk" href="#t-${esc(t.id)}-results">Results</a></div>
+    ${(t.focus||[]).length?`<div class="fk">What we focus on</div><ul class="focus">${t.focus.map(f=>`<li>${esc(f)}</li>`).join('')}</ul>`:''}
+    <div class="cl"><a class="lnk" href="#t-${esc(t.id)}-roster">Roster <span aria-hidden="true">→</span></a><a class="lnk" href="#t-${esc(t.id)}-schedule">Schedule &amp; Results <span aria-hidden="true">→</span></a></div>
     </div></article>`}).join('');
   const all=DATA.teams.flatMap(t=>up(t).map(e=>({e,t}))).sort((a,b)=>pd(a.e.d)-pd(b.e.d));
   $('allSched').innerHTML=all.length?all.map(x=>evRow(x.e,x.t,true)).join(''):'<div class="empty">No games scheduled yet. Check back soon.</div>';
@@ -288,13 +293,13 @@ function renderHome(){
 function renderTeam(t,tab){
   $('tName').textContent=t.name;
   $('tMeta').innerHTML=`${metaBits(t)||'<span>Season info coming soon</span>'}${owner?`<button class="ed" data-act="team" data-team="${esc(t.id)}">Edit team</button>`:''}`;
-  $('tabs').innerHTML=['roster','schedule','results'].map(k=>`<a href="#t-${esc(t.id)}-${k}" class="${k===tab?'on':''}">${k[0].toUpperCase()+k.slice(1)}</a>`).join('');
+  if(tab==='results')tab='schedule';
+  $('tabs').innerHTML=[['roster','Roster'],['schedule','Schedule &amp; Results']].map(k=>`<a href="#t-${esc(t.id)}-${k[0]}" class="${k[0]===tab?'on':''}">${k[1]}</a>`).join('');
   let h='',add='';
   if(tab==='roster'){h=t.roster.length?`<div class="roster">${[...t.roster].sort((a,b)=>a.num-b.num).map(p=>`<div class="pl"><div class="num">${esc(p.num)}</div><div><b>${esc(p.name)}</b><span>${esc(p.pos)}</span></div>${owner?`<button class="ed" data-act="player" data-team="${esc(t.id)}" data-id="${esc(p.id)}">Edit</button>`:''}</div>`).join('')}</div>`:'<div class="empty">Roster coming soon.</div>';add='player'}
-  else if(tab==='schedule'){const u=up(t);const p=pr(t);h=`<div class="pband"><div class="pk">Team practice</div>${prTxt(t)?`<b>${esc(prTxt(t))}</b>${p.place?`<span>${esc(p.place)}</span>`:''}`:'<span>Practice times coming soon.</span>'}${owner?`<button class="ed" data-act="team" data-team="${esc(t.id)}">Edit practice</button>`:''}</div><p class="subh">Games &amp; events</p>`+(u.length?`<div class="list">${u.map(e=>evRow(e,t)).join('')}</div>`:'<div class="empty">No games scheduled yet.</div>');add='event'}
-  else{const r=res(t);h=r.length?`<p class="subh">Past games · ${rec(t)}</p><div class="list">${r.map(e=>evRow(e,t)).join('')}</div>`:'<div class="empty">No games played yet.</div>';add='result'}
-  const lab={player:'+ Add player',event:'+ Add game or event',result:'+ Add result'}[add];
-  $('tBody').innerHTML=h+(owner?`<div class="addrow"><button class="abtn" data-act="${add}" data-team="${esc(t.id)}">${lab}</button></div>`:'');
+  else if(tab==='schedule'){const u=up(t);const p=pr(t);h=`<div class="pband"><div class="pk">Team practice</div>${prTxt(t)?`<b>${esc(prTxt(t))}</b>${p.place?`<span>${esc(p.place)}</span>`:''}`:'<span>Practice times coming soon.</span>'}${owner?`<button class="ed" data-act="team" data-team="${esc(t.id)}">Edit practice</button>`:''}</div><p class="subh">Upcoming</p>`+(u.length?`<div class="list">${u.map(e=>evRow(e,t)).join('')}</div>`:'<div class="empty">No games scheduled yet.</div>');
+    const r=res(t);h+=`<p class="subh" style="margin-top:30px">Results${r.length?' · '+rec(t):''}</p>`+(r.length?`<div class="list">${r.map(e=>evRow(e,t)).join('')}</div>`:'<div class="empty">No games played yet.</div>');add='event'}
+  $('tBody').innerHTML=h+(owner?`<div class="addrow">${add==='player'?`<button class="abtn" data-act="player" data-team="${esc(t.id)}">+ Add player</button>`:`<button class="abtn" data-act="event" data-team="${esc(t.id)}">+ Add game or event</button> <button class="abtn" data-act="result" data-team="${esc(t.id)}">+ Add result</button>`}</div>`:'');
 }
 
 function render(){
@@ -356,8 +361,8 @@ document.addEventListener('click',ev=>{
         commit(()=>{const x=id?e:{id:uid()};readEv(o,x);if(!id)t.events.push(x)})},
       id&&(()=>commit(()=>{t.events=t.events.filter(x=>x.id!==id)})))}
   if(a==='team'){const p=pr(t);openEd('Edit team',[{k:'name',l:'Team name',v:t.name,req:1},{k:'short',l:'Short label',v:t.short,req:1,pair:1},{k:'coach',l:'Coach',v:t.coach||'',end:1},
-      {k:'days',l:'Practice days (e.g. Tue & Thu)',v:p.days||'',pair:1},{k:'time',l:'Practice time',v:p.time||'',end:1},{k:'place',l:'Practice location',v:p.place||''}],
-      o=>commit(()=>{t.name=o.name;t.short=o.short;t.coach=o.coach;t.practice={days:o.days,time:o.time,place:o.place}}))}
+      {k:'days',l:'Practice days (e.g. Tue & Thu)',v:p.days||'',pair:1},{k:'time',l:'Practice time',v:p.time||'',end:1},{k:'place',l:'Practice location',v:p.place||''},{k:'focus',l:'What we focus on (one per line)',type:'area',v:(t.focus||[]).join('\n')}],
+      o=>commit(()=>{t.name=o.name;t.short=o.short;t.coach=o.coach;t.practice={days:o.days,time:o.time,place:o.place};t.focus=o.focus.split('\n').map(x=>x.trim()).filter(Boolean)}))}
   if(a==='post'){const p=id?DATA.posts.find(x=>x.id===id):{};
     openEd(id?'Edit update':'Add update',[{k:'title',l:'Headline',v:p.title||'',req:1},{k:'tag',l:'Label',v:p.tag||'News',pair:1},{k:'d',l:'Date',type:'date',v:p.d||todayStr,end:1},{k:'body',l:'Message',type:'area',v:p.body||''}],
       o=>commit(()=>{const x=id?p:{id:uid()};Object.assign(x,o);if(!id)DATA.posts.push(x)}),
