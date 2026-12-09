@@ -90,6 +90,11 @@ background:linear-gradient(to bottom,rgba(10,40,120,.25) 0%,rgba(10,40,120,.35) 
 .cat p{color:var(--mute);margin:0 0 16px;flex:1}
 .cat .meta{display:flex;flex-wrap:wrap;gap:4px 16px;font-size:14px;color:var(--mute);margin-bottom:16px}
 .cat .meta b{color:var(--ink)}
+.prac{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;background:var(--soft);border-left:3px solid var(--blue);border-radius:8px;padding:10px 12px;margin-bottom:14px;font-size:14px}
+.prac span{color:var(--mute)}
+.pk{font-size:12px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--blue);width:100%}
+.pband{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px;background:var(--soft);border:1px solid var(--line);border-left:4px solid var(--blue);border-radius:12px;padding:14px 16px;margin-bottom:24px;max-width:900px}
+.pband b{font-size:18px}.pband span{color:var(--mute)}.pband .ed{margin-left:auto}
 .cl{display:flex;flex-wrap:wrap;gap:8px 26px;padding-top:14px;border-top:1px solid var(--line)}
 .addrow{margin-top:18px}
 .abtn{border:1px dashed var(--blue);background:#fff;color:var(--blue);border-radius:10px;padding:10px 16px;font-weight:700;font-size:14px}
@@ -104,7 +109,6 @@ background:linear-gradient(to bottom,rgba(10,40,120,.25) 0%,rgba(10,40,120,.35) 
     <h2>Pick your team</h2>
     <p class="sub">Open a team to see its roster, upcoming schedule and past results.</p>
     <div class="grid" id="cards"></div>
-    <p class="note" id="sampleNote">Sample players, dates and scores shown until coaches add the real ones.</p>
   </div>
 </section>
 
@@ -129,7 +133,7 @@ background:linear-gradient(to bottom,rgba(10,40,120,.25) 0%,rgba(10,40,120,.35) 
   <div class="wrap">
     <div class="eyebrow">Schedule</div>
     <h2>Coming up</h2>
-    <p class="sub">Games and practices for every team, soonest first.</p>
+    <p class="sub">Games and events for every team, soonest first.</p>
     <div class="list" id="allSched"></div>
   </div>
 </section>
@@ -224,16 +228,7 @@ dialog::backdrop{background:rgba(8,14,30,.55);backdrop-filter:blur(4px)}
 <div class="toast" id="toast" hidden></div>
 
 <script id="seed" type="application/json">
-{"teams":[
- {"id":"u9","name":"HoopFarm 8–9U","short":"8–9U","coach":"Coach Derrick","img":"team89.jpg",
-  "roster":[{"id":"a1","name":"Marcus T.","num":3,"pos":"Guard"},{"id":"a2","name":"Eli R.","num":5,"pos":"Guard"},{"id":"a3","name":"Jayden K.","num":10,"pos":"Wing"},{"id":"a4","name":"Noah P.","num":11,"pos":"Wing"},{"id":"a5","name":"Aiden S.","num":14,"pos":"Forward"},{"id":"a6","name":"Caleb M.","num":21,"pos":"Forward"},{"id":"a7","name":"Liam G.","num":23,"pos":"Guard"},{"id":"a8","name":"Mateo V.","num":32,"pos":"Center"}],
-  "events":[{"id":"e1","d":"2026-11-15","t":"game","title":"vs Valley Select","at":"Away · 10:00 AM","score":[42,35]},{"id":"e2","d":"2026-11-22","t":"game","title":"vs West Hills Elite","at":"Home · 1:00 PM","score":[31,38]},{"id":"e3","d":"2026-12-06","t":"game","title":"vs SFV Ballers","at":"Home · 11:00 AM","score":[47,40]},{"id":"e4","d":"2026-12-09","t":"practice","title":"Team practice","at":"Home gym · 5:30 PM"},{"id":"e5","d":"2026-12-16","t":"practice","title":"Team practice","at":"Home gym · 5:30 PM"},{"id":"e6","d":"2026-12-20","t":"game","title":"vs Conejo Hoops","at":"Away · 9:00 AM"}]},
- {"id":"u12","name":"HoopFarm 11–12U","short":"11–12U","coach":"Coach Derrick","img":"team1112.jpg",
-  "roster":[{"id":"b1","name":"Isaiah B.","num":1,"pos":"Guard"},{"id":"b2","name":"Dylan H.","num":4,"pos":"Guard"},{"id":"b3","name":"Ethan W.","num":7,"pos":"Wing"},{"id":"b4","name":"Ryan C.","num":12,"pos":"Wing"},{"id":"b5","name":"Josiah F.","num":15,"pos":"Forward"},{"id":"b6","name":"Gabe L.","num":22,"pos":"Forward"},{"id":"b7","name":"Owen D.","num":24,"pos":"Guard"},{"id":"b8","name":"Xavier N.","num":33,"pos":"Center"},{"id":"b9","name":"Levi A.","num":44,"pos":"Forward"}],
-  "events":[{"id":"f1","d":"2026-11-16","t":"game","title":"vs Calabasas Heat","at":"Home · 12:00 PM","score":[51,44]},{"id":"f2","d":"2026-11-23","t":"game","title":"vs North Valley Prep","at":"Away · 10:30 AM","score":[49,46]},{"id":"f3","d":"2026-12-05","t":"game","title":"vs LA Rise","at":"Away · 2:00 PM","score":[36,41]},{"id":"f4","d":"2026-12-10","t":"practice","title":"Team practice","at":"Home gym · 6:30 PM"},{"id":"f5","d":"2026-12-17","t":"practice","title":"Team practice","at":"Home gym · 6:30 PM"},{"id":"f6","d":"2026-12-19","t":"game","title":"vs Simi Valley Storm","at":"Home · 10:00 AM"}]}
- ],
- "posts":[{"id":"p1","d":"2026-12-03","tag":"Media","title":"Photo day at practice","body":"Our media team will be shooting player photos and highlights next week. Wear your HoopFarm gear."},{"id":"p2","d":"2026-11-28","tag":"Reminder","title":"December dues","body":"Dues for December are due by the 10th. Message a coach with any questions."}],
- "sample":true}
+{"teams": [{"id": "u9", "name": "HoopFarm 8–9U", "short": "8–9U", "coach": "", "img": "team89.jpg", "practice": {"days": "", "time": "", "place": ""}, "roster": [], "events": []}, {"id": "u12", "name": "HoopFarm 11–12U", "short": "11–12U", "coach": "", "img": "team1112.jpg", "practice": {"days": "", "time": "", "place": ""}, "roster": [], "events": []}], "posts": []}
 </script>
 
 <script>
@@ -253,6 +248,9 @@ const KIND={game:'Game',practice:'Practice',tournament:'Tournament'};
 const up=t=>t.events.filter(e=>!e.score&&pd(e.d)>=today).sort((a,b)=>pd(a.d)-pd(b.d));
 const res=t=>t.events.filter(e=>e.score).sort((a,b)=>pd(b.d)-pd(a.d));
 const rec=t=>{let w=0,l=0;res(t).forEach(e=>+e.score[0]>+e.score[1]?w++:l++);return w+'–'+l};
+const pr=t=>t.practice||{};
+const prTxt=t=>{const p=pr(t);return [p.days,p.time].filter(Boolean).join(' · ')};
+const metaBits=t=>[res(t).length?`<span>Record <b>${rec(t)}</b></span>`:'',t.roster.length?`<span>${t.roster.length} players</span>`:'',t.coach?`<span>${esc(t.coach)}</span>`:''].join('');
 const team=id=>DATA.teams.find(t=>t.id===id);
 function toast(m){const t=$('toast');t.textContent=m;t.hidden=false;clearTimeout(toast.h);toast.h=setTimeout(()=>t.hidden=true,2600)}
 
@@ -275,27 +273,27 @@ function evRow(e,t,showTeam){
 function renderHome(){
   $('cards').innerHTML=DATA.teams.map(t=>{const n=up(t)[0];return `<article class="cat">${art(t)}<div class="body">
     <h4>${esc(t.name)}</h4>
-    <div class="meta"><span>Record <b>${rec(t)}</b></span><span>${t.roster.length} players</span><span>${esc(t.coach)}</span></div>
-    <p>${n?'Next: <b style="color:var(--ink)">'+esc(n.title)+'</b> · '+fmt(n.d):'Nothing scheduled yet.'}</p>
+    <div class="meta">${metaBits(t)}</div>
+    <div class="prac"><span class="pk">Team practice</span>${prTxt(t)?`<b>${esc(prTxt(t))}</b>${pr(t).place?`<span>${esc(pr(t).place)}</span>`:''}`:'<span>Practice times coming soon</span>'}</div>
+    <p>${n?'Next: <b style="color:var(--ink)">'+esc(n.title)+'</b> · '+fmt(n.d):'No games scheduled yet.'}</p>
     <div class="cl"><a class="lnk" href="#t-${esc(t.id)}-roster">Roster</a><a class="lnk" href="#t-${esc(t.id)}-schedule">Schedule</a><a class="lnk" href="#t-${esc(t.id)}-results">Results</a></div>
     </div></article>`}).join('');
-  $('sampleNote').hidden=!DATA.sample;
   const all=DATA.teams.flatMap(t=>up(t).map(e=>({e,t}))).sort((a,b)=>pd(a.e.d)-pd(b.e.d));
-  $('allSched').innerHTML=all.length?all.map(x=>evRow(x.e,x.t,true)).join(''):'<div class="empty">Nothing scheduled yet.</div>';
+  $('allSched').innerHTML=all.length?all.map(x=>evRow(x.e,x.t,true)).join(''):'<div class="empty">No games scheduled yet. Check back soon.</div>';
   const P=[...DATA.posts].sort((a,b)=>pd(b.d)-pd(a.d));
-  $('posts').innerHTML=P.length?P.map(p=>`<article class="post"><div class="top"><span class="tag">${esc(p.tag)}</span><span>${fmt(p.d)}${owner?` <button class="ed" data-act="post" data-id="${esc(p.id)}">Edit</button>`:''}</span></div><h3>${esc(p.title)}</h3><p>${esc(p.body)}</p></article>`).join(''):'<div class="empty">No updates yet.</div>';
+  $('posts').innerHTML=P.length?P.map(p=>`<article class="post"><div class="top"><span class="tag">${esc(p.tag)}</span><span>${fmt(p.d)}${owner?` <button class="ed" data-act="post" data-id="${esc(p.id)}">Edit</button>`:''}</span></div><h3>${esc(p.title)}</h3><p>${esc(p.body)}</p></article>`).join(''):'<div class="empty">No updates yet. Coaches will post news here.</div>';
   $('addPost').innerHTML=owner?'<button class="abtn" data-act="post">+ Add update</button>':'';
 }
 
 function renderTeam(t,tab){
   $('tName').textContent=t.name;
-  $('tMeta').innerHTML=`<span>Record <b>${rec(t)}</b></span><span>${t.roster.length} players</span><span>${esc(t.coach)}</span>${owner?`<button class="ed" data-act="team" data-team="${esc(t.id)}">Edit team</button>`:''}`;
+  $('tMeta').innerHTML=`${metaBits(t)||'<span>Season info coming soon</span>'}${owner?`<button class="ed" data-act="team" data-team="${esc(t.id)}">Edit team</button>`:''}`;
   $('tabs').innerHTML=['roster','schedule','results'].map(k=>`<a href="#t-${esc(t.id)}-${k}" class="${k===tab?'on':''}">${k[0].toUpperCase()+k.slice(1)}</a>`).join('');
   let h='',add='';
-  if(tab==='roster'){h=t.roster.length?`<div class="roster">${[...t.roster].sort((a,b)=>a.num-b.num).map(p=>`<div class="pl"><div class="num">${esc(p.num)}</div><div><b>${esc(p.name)}</b><span>${esc(p.pos)}</span></div>${owner?`<button class="ed" data-act="player" data-team="${esc(t.id)}" data-id="${esc(p.id)}">Edit</button>`:''}</div>`).join('')}</div>`:'<div class="empty">No players added yet.</div>';add='player'}
-  else if(tab==='schedule'){const u=up(t);h=u.length?`<div class="list">${u.map(e=>evRow(e,t)).join('')}</div>`:'<div class="empty">No upcoming games or practices.</div>';add='event'}
+  if(tab==='roster'){h=t.roster.length?`<div class="roster">${[...t.roster].sort((a,b)=>a.num-b.num).map(p=>`<div class="pl"><div class="num">${esc(p.num)}</div><div><b>${esc(p.name)}</b><span>${esc(p.pos)}</span></div>${owner?`<button class="ed" data-act="player" data-team="${esc(t.id)}" data-id="${esc(p.id)}">Edit</button>`:''}</div>`).join('')}</div>`:'<div class="empty">Roster coming soon.</div>';add='player'}
+  else if(tab==='schedule'){const u=up(t);const p=pr(t);h=`<div class="pband"><div class="pk">Team practice</div>${prTxt(t)?`<b>${esc(prTxt(t))}</b>${p.place?`<span>${esc(p.place)}</span>`:''}`:'<span>Practice times coming soon.</span>'}${owner?`<button class="ed" data-act="team" data-team="${esc(t.id)}">Edit practice</button>`:''}</div><p class="subh">Games &amp; events</p>`+(u.length?`<div class="list">${u.map(e=>evRow(e,t)).join('')}</div>`:'<div class="empty">No games scheduled yet.</div>');add='event'}
   else{const r=res(t);h=r.length?`<p class="subh">Past games · ${rec(t)}</p><div class="list">${r.map(e=>evRow(e,t)).join('')}</div>`:'<div class="empty">No games played yet.</div>';add='result'}
-  const lab={player:'+ Add player',event:'+ Add game or practice',result:'+ Add result'}[add];
+  const lab={player:'+ Add player',event:'+ Add game or event',result:'+ Add result'}[add];
   $('tBody').innerHTML=h+(owner?`<div class="addrow"><button class="abtn" data-act="${add}" data-team="${esc(t.id)}">${lab}</button></div>`:'');
 }
 
@@ -353,12 +351,13 @@ document.addEventListener('click',ev=>{
       o=>commit(()=>{const x=id?p:{id:uid()};x.name=o.name;x.num=+o.num;x.pos=o.pos;if(!id)t.roster.push(x)}),
       id&&(()=>commit(()=>{t.roster=t.roster.filter(x=>x.id!==id)})))}
   if(a==='event'||a==='result'){const e=id?t.events.find(x=>x.id===id):{t:'game'};const ws=a==='result'||!!id;
-    openEd(id?(e.score?'Edit result':'Edit event'):(a==='result'?'Add result':'Add game or practice'),evFields(e,ws),
+    openEd(id?(e.score?'Edit result':'Edit event'):(a==='result'?'Add result':'Add game or event'),evFields(e,ws),
       o=>{if(a==='result'&&(o.s0===''||o.s1===''))return $('eerr').textContent='Enter both scores.',$('eerr').hidden=false;
         commit(()=>{const x=id?e:{id:uid()};readEv(o,x);if(!id)t.events.push(x)})},
       id&&(()=>commit(()=>{t.events=t.events.filter(x=>x.id!==id)})))}
-  if(a==='team'){openEd('Edit team',[{k:'name',l:'Team name',v:t.name,req:1},{k:'short',l:'Short label (on the card)',v:t.short,req:1,pair:1},{k:'coach',l:'Coach',v:t.coach,end:1}],
-      o=>commit(()=>{t.name=o.name;t.short=o.short;t.coach=o.coach}))}
+  if(a==='team'){const p=pr(t);openEd('Edit team',[{k:'name',l:'Team name',v:t.name,req:1},{k:'short',l:'Short label',v:t.short,req:1,pair:1},{k:'coach',l:'Coach',v:t.coach||'',end:1},
+      {k:'days',l:'Practice days (e.g. Tue & Thu)',v:p.days||'',pair:1},{k:'time',l:'Practice time',v:p.time||'',end:1},{k:'place',l:'Practice location',v:p.place||''}],
+      o=>commit(()=>{t.name=o.name;t.short=o.short;t.coach=o.coach;t.practice={days:o.days,time:o.time,place:o.place}}))}
   if(a==='post'){const p=id?DATA.posts.find(x=>x.id===id):{};
     openEd(id?'Edit update':'Add update',[{k:'title',l:'Headline',v:p.title||'',req:1},{k:'tag',l:'Label',v:p.tag||'News',pair:1},{k:'d',l:'Date',type:'date',v:p.d||todayStr,end:1},{k:'body',l:'Message',type:'area',v:p.body||''}],
       o=>commit(()=>{const x=id?p:{id:uid()};Object.assign(x,o);if(!id)DATA.posts.push(x)}),
