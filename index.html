@@ -314,7 +314,7 @@ function renderTeam(t,tab){
   $('tabs').innerHTML=[['roster','Roster'],['schedule','Schedule &amp; Results']].map(k=>k[0]==='roster'&&t.rosterOff&&!owner?'<span class="tdis">Roster · Not active</span>':`<a href="#t-${esc(t.id)}-${k[0]}" class="${k[0]===tab?'on':''}">${k[1]}</a>`).join('');
   let h='',add='';
   if(tab==='roster'){h=t.roster.length?`<div class="roster">${[...t.roster].sort((a,b)=>a.num-b.num).map(p=>`<div class="pl"><div class="num">${esc(p.num)}</div><div><b>${esc(p.name)}</b><span>${esc(p.pos)}</span></div>${owner?`<button class="ed" data-act="player" data-team="${esc(t.id)}" data-id="${esc(p.id)}">Edit</button>`:''}</div>`).join('')}</div>`:'<div class="empty">Roster coming soon.</div>';add='player'}
-  else if(tab==='schedule'){const u=up(t);const p=pr(t);h=`<div class="pband"><div class="pk">Team practice</div>${prTxt(t)?`<b>${esc(prTxt(t))}</b>${p.place?`<span>${esc(p.place)}</span>`:''}`:'<span>Practice times coming soon.</span>'}${owner?`<button class="ed" data-act="team" data-team="${esc(t.id)}">Edit practice</button>`:''}</div><p class="subh">Upcoming</p>`+(u.length?`<div class="list">${u.map(e=>evRow(e,t)).join('')}</div>`:'<div class="empty">No games scheduled yet.</div>');
+  else if(tab==='schedule'){const u=up(t);h=`<p class="subh">Upcoming</p>`+(u.length?`<div class="list">${u.map(e=>evRow(e,t)).join('')}</div>`:'<div class="empty">No games scheduled yet.</div>');
     const r=res(t);h+=`<p class="subh" style="margin-top:30px">Results${r.length?' · '+rec(t):''}</p>`+(r.length?`<div class="list">${r.map(e=>evRow(e,t)).join('')}</div>`:'<div class="empty">No games played yet.</div>');add='event'}
   $('tBody').innerHTML=h+(owner?`<div class="addrow">${add==='player'?`<button class="abtn" data-act="player" data-team="${esc(t.id)}">+ Add player</button>`:`<button class="abtn" data-act="event" data-team="${esc(t.id)}">+ Add game or event</button> <button class="abtn" data-act="result" data-team="${esc(t.id)}">+ Add result</button>`}</div>`:'');
 }
@@ -380,8 +380,8 @@ document.addEventListener('click',ev=>{
         commit(()=>{const x=id?e:{id:uid()};readEv(o,x);if(!id)t.events.push(x)})},
       id&&(()=>commit(()=>{t.events=t.events.filter(x=>x.id!==id)})))}
   if(a==='team'){const p=pr(t);openEd('Edit team',[{k:'active',l:'Status',type:'select',v:t.active===false?'no':t.rosterOff?'noroster':'yes',opts:[['yes','Active (everything open)'],['noroster','Roster not active (schedule & results open)'],['no','Not active (whole team locked)']]},{k:'division',l:'Division label (optional)',v:t.division||''},{k:'name',l:'Team name',v:t.name,req:1},{k:'short',l:'Short label',v:t.short,req:1,pair:1},{k:'coach',l:'Coach',v:t.coach||'',end:1},
-      {k:'days',l:'Practice days (e.g. Tue & Thu)',v:p.days||'',pair:1},{k:'time',l:'Practice time',v:p.time||'',end:1},{k:'place',l:'Practice location',v:p.place||''},{k:'focus',l:'What we focus on (one per line)',type:'area',v:(t.focus||[]).join('\n')}],
-      o=>commit(()=>{t.active=o.active!=='no';t.rosterOff=o.active==='noroster';t.division=o.division;t.name=o.name;t.short=o.short;t.coach=o.coach;t.practice={days:o.days,time:o.time,place:o.place};t.focus=o.focus.split('\n').map(x=>x.trim()).filter(Boolean)}))}
+      {k:'focus',l:'What we focus on (one per line)',type:'area',v:(t.focus||[]).join('\n')}],
+      o=>commit(()=>{t.active=o.active!=='no';t.rosterOff=o.active==='noroster';t.division=o.division;t.name=o.name;t.short=o.short;t.coach=o.coach;t.focus=o.focus.split('\n').map(x=>x.trim()).filter(Boolean)}))}
   if(a==='post'){const p=id?DATA.posts.find(x=>x.id===id):{};
     openEd(id?'Edit update':'Add update',[{k:'title',l:'Headline',v:p.title||'',req:1},{k:'tag',l:'Label',v:p.tag||'News',pair:1},{k:'d',l:'Date',type:'date',v:p.d||todayStr,end:1},{k:'body',l:'Message',type:'area',v:p.body||''}],
       o=>commit(()=>{const x=id?p:{id:uid()};Object.assign(x,o);if(!id)DATA.posts.push(x)}),
