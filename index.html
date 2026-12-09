@@ -292,7 +292,7 @@ function evRow(e,t,showTeam){
   if(e.score){const w=+e.score[0]>+e.score[1];right=`<div class="score ${w?'W':'L'}">${esc(e.score[0])}–${esc(e.score[1])}<small>${w?'Win':'Loss'}</small></div>`}
   const ed=owner?`<button class="ed" data-act="event" data-team="${esc(t.id)}" data-id="${esc(e.id)}">Edit</button>`:'';
   return `<div class="ev"><div class="date"><b>${d.getDate()}</b><span>${MON[d.getMonth()]} · ${DOW[d.getDay()]}</span></div>
-  <div><h3>${showTeam?esc(t.short)+' · ':''}${esc(ttl(e.title))}</h3>${e.at?`<p>${esc(e.at)}</p>`:''}${e.cat==='tournament'?`<p class="evk">${esc(e.tname||'Tournament')}</p>`:e.cat==='weekly'?'<p class="evk">Weekly game</p>':''}</div><div class="right">${right}${ed}</div></div>`}
+  <div><h3>${showTeam?esc(t.short)+' · ':''}${esc(ttl(e.title))}</h3>${e.at||e.loc?`<p>${esc([e.at,e.loc].filter(Boolean).join(' · '))}</p>`:''}${e.cat==='tournament'?`<p class="evk">${esc(e.tname||'Tournament')}</p>`:e.cat==='weekly'?'<p class="evk">Weekly game</p>':''}</div><div class="right">${right}${ed}</div></div>`}
 
 function renderHome(){
   $('cards').innerHTML=DATA.teams.map(t=>{const off=t.active===false;return `<article class="cat${off?' off':''}"><div class="phw">${art(t)}${off?'<span class="na">Not active</span>':''}</div><div class="body">
@@ -302,7 +302,7 @@ function renderHome(){
     ${off&&!owner?`<div class="cl"><span class="lnk dis" aria-disabled="true">Not active</span></div>`:`<div class="cl">${t.rosterOff&&!owner?'<span class="lnk dis" aria-disabled="true">Roster <span>Not active</span></span>':`<a class="lnk" href="#t-${esc(t.id)}-roster">Roster <span aria-hidden="true">→</span></a>`}<a class="lnk" href="#t-${esc(t.id)}-schedule">Schedule &amp; Results <span aria-hidden="true">→</span></a></div>`}
     </div></article>`}).join('');
   const all=DATA.teams.flatMap(t=>up(t).map(e=>({e,t}))).sort((a,b)=>pd(a.e.d)-pd(b.e.d));
-  $('allSched').innerHTML=all.length?all.map(x=>evRow(x.e,x.t,true)).join(''):'<div class="empty">No games scheduled yet. Check back soon.</div>';
+  $('allSched').innerHTML=(all.length?all.map(x=>evRow(x.e,x.t,true)).join(''):'<div class="empty">No games scheduled yet. Check back soon.</div>')+(owner?'<div class="addrow"><button class="abtn" data-act="event">+ Add game or result</button></div>':'');
   const P=[...DATA.posts].sort((a,b)=>pd(b.d)-pd(a.d));
   $('posts').innerHTML=P.length?P.map(p=>`<article class="post"><div class="top"><span class="tag">${esc(p.tag)}</span><span>${fmt(p.d)}${owner?` <button class="ed" data-act="post" data-id="${esc(p.id)}">Edit</button>`:''}</span></div><h3>${esc(p.title)}</h3><p>${esc(p.body)}</p></article>`).join(''):'<div class="empty">No updates yet. Coaches will post news here.</div>';
   $('addPost').innerHTML=owner?'<button class="abtn" data-act="post">+ Add update</button>':'';
@@ -319,7 +319,7 @@ function renderTeam(t,tab){
   if(tab==='roster'){h=t.roster.length?`<div class="roster">${[...t.roster].sort((a,b)=>a.num-b.num).map(p=>`<div class="pl"><div class="num">${esc(p.num)}</div><div><b>${esc(p.name)}</b><span>${esc(p.pos)}</span></div>${owner?`<button class="ed" data-act="player" data-team="${esc(t.id)}" data-id="${esc(p.id)}">Edit</button>`:''}</div>`).join('')}</div>`:'<div class="empty">Roster coming soon.</div>';add='player'}
   else if(tab==='schedule'){const u=up(t);h=`<p class="subh">Upcoming</p>`+(u.length?`<div class="list">${u.map(e=>evRow(e,t)).join('')}</div>`:'<div class="empty">No games scheduled yet.</div>');
     const r=res(t);h+=`<p class="subh" style="margin-top:30px">Results${r.length?' · '+rec(t):''}</p>`+(r.length?`<div class="list">${r.map(e=>evRow(e,t)).join('')}</div>`:'<div class="empty">No games played yet.</div>');add='event'}
-  $('tBody').innerHTML=h+(owner?`<div class="addrow">${add==='player'?`<button class="abtn" data-act="player" data-team="${esc(t.id)}">+ Add player</button>`:`<button class="abtn" data-act="event" data-team="${esc(t.id)}">+ Add game or event</button> <button class="abtn" data-act="result" data-team="${esc(t.id)}">+ Add result</button>`}</div>`:'');
+  $('tBody').innerHTML=h+(owner?`<div class="addrow">${add==='player'?`<button class="abtn" data-act="player" data-team="${esc(t.id)}">+ Add player</button>`:`<button class="abtn" data-act="event" data-team="${esc(t.id)}">+ Add game or result</button>`}</div>`:'');
 }
 
 function render(){
@@ -359,13 +359,14 @@ async function commit(change){
   try{await persist();$('edlg').close();render();toast('Saved')}
   catch(e){DATA=JSON.parse(before);$('eerr').textContent=e.message||'Could not save.';$('eerr').hidden=false}
 }
-const evFields=(e,withScore)=>[
-  {k:'title',l:'Opponent or title (e.g. vs Cali Hogs)',v:e.title||'',req:1},
-  {k:'d',l:'Date',type:'date',v:e.d||todayStr,req:1,pair:1},{k:'t',l:'Type',type:'select',v:e.t||'game',opts:[['game','Game'],['practice','Practice'],['tournament','Tournament']],end:1},
-  {k:'at',l:'Time / details (e.g. 8:30 AM · Home)',v:e.at||''},
+const evFields=(e,withScore,tid)=>[
+  {k:'team',l:'HoopFarm team',type:'select',v:tid,opts:DATA.teams.map(x=>[x.id,x.name])},
+  {k:'title',l:'Opponent (e.g. vs Cali Hogs) or event name',v:e.title||'',req:1},
+  {k:'d',l:'Date',type:'date',v:e.d||todayStr,req:1,pair:1},{k:'at',l:'Time (e.g. 8:30 AM)',v:e.at||'',end:1},
+  {k:'loc',l:'Location (optional)',v:e.loc||'',pair:1},{k:'t',l:'Event',type:'select',v:e.t||'game',opts:[['game','Game'],['practice','Practice'],['tournament','Tournament']],end:1},
   {k:'cat',l:'Game type',type:'select',v:e.cat||'',opts:[['','None'],['weekly','Weekly game'],['tournament','Tournament']],pair:1},{k:'tname',l:'Tournament name',v:e.tname||'',end:1},
   ...(withScore?[{k:'s0',l:'Our score',type:'number',v:e.score?e.score[0]:'',pair:1},{k:'s1',l:'Their score',type:'number',v:e.score?e.score[1]:'',end:1}]:[])];
-function readEv(o,e){e.title=o.title.replace(/^HoopFarm\s+(?=vs\b)/i,'');e.d=o.d;e.t=o.t;e.at=o.at;e.cat=o.cat;e.tname=o.cat==='tournament'?o.tname:'';e.score=(o.s0!==undefined&&o.s0!==''&&o.s1!=='')?[+o.s0,+o.s1]:null}
+function readEv(o,e){e.title=o.title.replace(/^HoopFarm\s+(?=vs\b)/i,'');e.d=o.d;e.t=o.t;e.at=o.at;e.loc=o.loc;e.cat=o.cat;e.tname=o.cat==='tournament'?o.tname:'';e.score=(o.s0!==undefined&&o.s0!==''&&o.s1!=='')?[+o.s0,+o.s1]:null}
 
 document.addEventListener('click',ev=>{
   const b=ev.target.closest('[data-act]');
@@ -378,11 +379,11 @@ document.addEventListener('click',ev=>{
     openEd(id?'Edit player':'Add player',[{k:'name',l:'Name',v:p.name||'',req:1},{k:'num',l:'Jersey number',type:'number',v:p.num??'',req:1,pair:1},{k:'pos',l:'Position',v:p.pos||'',end:1}],
       o=>commit(()=>{const x=id?p:{id:uid()};x.name=o.name;x.num=+o.num;x.pos=o.pos;if(!id)t.roster.push(x)}),
       id&&(()=>commit(()=>{t.roster=t.roster.filter(x=>x.id!==id)})))}
-  if(a==='event'||a==='result'){const e=id?t.events.find(x=>x.id===id):{t:'game'};const ws=a==='result'||!!id;
-    openEd(id?(e.score?'Edit result':'Edit event'):(a==='result'?'Add result':'Add game or event'),evFields(e,ws),
-      o=>{if(a==='result'&&(o.s0===''||o.s1===''))return $('eerr').textContent='Enter both scores.',$('eerr').hidden=false;
-        commit(()=>{const x=id?e:{id:uid()};readEv(o,x);if(!id)t.events.push(x)})},
-      id&&(()=>commit(()=>{t.events=t.events.filter(x=>x.id!==id)})))}
+  if(a==='event'||a==='result'){const t0=t||DATA.teams[0];const e=id?t0.events.find(x=>x.id===id):{t:'game'};
+    openEd(id?'Edit game':'Add game or result',evFields(e,true,t0.id),
+      o=>{if((o.s0==='')!==(o.s1===''))return $('eerr').textContent='Enter both scores, or leave both empty for an upcoming game.',$('eerr').hidden=false;
+        commit(()=>{const x=id?e:{id:uid()};readEv(o,x);const dest=team(o.team)||t0;if(id&&dest!==t0)t0.events=t0.events.filter(y=>y.id!==id);if(!id||dest!==t0)dest.events.push(x)})},
+      id&&(()=>commit(()=>{t0.events=t0.events.filter(x=>x.id!==id)})))}
   if(a==='team'){const p=pr(t);openEd('Edit team',[{k:'active',l:'Status',type:'select',v:t.active===false?'no':t.rosterOff?'noroster':'yes',opts:[['yes','Active (everything open)'],['noroster','Roster not active (schedule & results open)'],['no','Not active (whole team locked)']]},{k:'division',l:'Division label (optional)',v:t.division||''},{k:'name',l:'Team name',v:t.name,req:1},{k:'short',l:'Short label',v:t.short,req:1,pair:1},{k:'coach',l:'Coach',v:t.coach||'',end:1},
       {k:'focus',l:'What we focus on (one per line)',type:'area',v:(t.focus||[]).join('\n')}],
       o=>commit(()=>{t.active=o.active!=='no';t.rosterOff=o.active==='noroster';t.division=o.division;t.name=o.name;t.short=o.short;t.coach=o.coach;t.focus=o.focus.split('\n').map(x=>x.trim()).filter(Boolean)}))}
