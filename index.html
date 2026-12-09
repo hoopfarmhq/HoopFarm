@@ -165,7 +165,7 @@ background:linear-gradient(to bottom,rgba(10,40,120,.25) 0%,rgba(10,40,120,.35) 
 <style>
 #teamview{display:none}
 body.team #homeview{display:none}body.team #teamview{display:block}
-.tband{background:linear-gradient(to bottom,rgba(8,30,95,.35) 0%,rgba(8,30,95,.55) 45%,rgba(8,30,95,.92) 100%),var(--timg,none) center 35%/cover no-repeat,radial-gradient(ellipse 70% 140% at 30% 0,#4f86f5 0,#1a5fe0 50%,#0d3aa8 100%);color:#fff;padding:28px 0 34px;min-height:clamp(260px,38vw,380px);display:flex;flex-direction:column;justify-content:flex-end}
+.tband{background:linear-gradient(to bottom,rgba(8,30,95,.35) 0%,rgba(8,30,95,.55) 45%,rgba(8,30,95,.92) 100%),var(--timg,none) center var(--tpos,35%)/cover no-repeat,radial-gradient(ellipse 70% 140% at 30% 0,#4f86f5 0,#1a5fe0 50%,#0d3aa8 100%);color:#fff;padding:28px 0 34px;min-height:clamp(260px,38vw,380px);display:flex;flex-direction:column;justify-content:flex-end}
 .tband .wrap{width:100%}
 .tt{display:flex;align-items:center;gap:14px}
 .tlogo{width:clamp(48px,7vw,64px);height:auto;aspect-ratio:1;border-radius:50%;flex:none;box-shadow:0 6px 20px rgba(0,0,0,.4)}
@@ -238,7 +238,7 @@ dialog::backdrop{background:rgba(8,14,30,.55);backdrop-filter:blur(4px)}
 <div class="toast" id="toast" hidden></div>
 
 <script id="seed" type="application/json">
-{"teams": [{"id": "u9", "name": "HoopFarm 8–9U", "short": "8–9U", "coach": "", "img": "team89.jpg", "practice": {"days": "", "time": "", "place": ""}, "roster": [], "events": [], "focus": ["Ball handling and dribbling", "Defensive stance and footwork", "Passing and shooting form", "Fundamentals that build confidence"]}, {"id": "u12", "name": "HoopFarm 11–12U", "short": "11–12U", "coach": "", "img": "team1112.jpg", "practice": {"days": "", "time": "", "place": ""}, "roster": [], "events": [], "focus": ["Game-speed drills", "Skills in game scenarios", "Reading the defense and making decisions", "Team offense and defense"]}], "posts": []}
+{"teams": [{"id": "u9", "name": "HoopFarm 8–9U", "short": "8–9U", "coach": "", "img": "team89.jpg", "practice": {"days": "", "time": "", "place": ""}, "roster": [], "events": [], "focus": ["Ball handling and dribbling", "Defensive stance and footwork", "Passing and shooting form", "Fundamentals that build confidence"], "pos": "35%"}, {"id": "u12", "name": "HoopFarm 11–12U", "short": "11–12U", "coach": "", "img": "team1112.jpg", "practice": {"days": "", "time": "", "place": ""}, "roster": [], "events": [], "focus": ["Game-speed drills", "Skills in game scenarios", "Reading the defense and making decisions", "Team offense and defense"], "pos": "10%"}], "posts": []}
 </script>
 
 <script>
@@ -296,6 +296,7 @@ function renderHome(){
 
 function renderTeam(t,tab){
   $('tName').textContent=t.name;
+  $('tband').style.setProperty('--tpos',/^\d{1,3}%$/.test(t.pos||'')?t.pos:(t.id==='u12'?'10%':'35%'));
   $('tband').style.setProperty('--timg',t.img&&/^[\w.-]+$/.test(t.img)?`url(${t.img})`:'none');
   $('tMeta').innerHTML=`${metaBits(t)||'<span>Season info coming soon</span>'}${owner?`<button class="ed" data-act="team" data-team="${esc(t.id)}">Edit team</button>`:''}`;
   if(tab==='results')tab='schedule';
