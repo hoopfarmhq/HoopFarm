@@ -137,6 +137,7 @@ background:linear-gradient(to bottom,rgba(10,40,120,.25) 0%,rgba(10,40,120,.35) 
 .date span{font-size:12px;color:var(--mute);text-transform:uppercase;letter-spacing:.06em;white-space:nowrap}
 .ev h3{font:600 17px/1.3 Inter,sans-serif}
 .ev p{margin:2px 0 0;font-size:14px;color:var(--mute)}
+.ev p.evk{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--blue)}
 .tag{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--blue);white-space:nowrap}
 .tag.g{color:var(--mute)}
 .score{font-family:Anton,Impact,sans-serif;font-size:24px;text-align:right;white-space:nowrap}
@@ -249,7 +250,7 @@ dialog::backdrop{background:rgba(8,14,30,.55);backdrop-filter:blur(4px)}
 <div class="toast" id="toast" hidden></div>
 
 <script id="seed" type="application/json">
-{"teams": [{"id": "u9", "name": "HoopFarm 8–9U", "short": "8–9U", "coach": "", "img": "team89.jpg", "practice": {"days": "", "time": "", "place": ""}, "roster": [], "events": [], "focus": ["Ball handling and dribbling", "Defensive stance and footwork", "Passing and shooting form", "Fundamentals that build confidence"], "pos": "35%"}, {"id": "u12", "name": "HoopFarm 11–12U", "short": "11–12U", "coach": "", "img": "team1112.jpg", "practice": {"days": "", "time": "", "place": ""}, "roster": [], "events": [], "focus": ["Game-speed drills", "Skills in game scenarios", "Reading the defense and making decisions", "Team offense and defense"], "pos": "10%"}, {"id": "u16", "name": "HoopFarm 15–16U", "short": "15–16U", "division": "HS Division", "coach": "", "img": "team1516.jpg", "banner": "team1516_full.jpg", "pos": "38%", "active": true, "focus": ["Advanced skill work for high school players", "Game IQ: reads, spacing and decision making", "High-intensity drills and conditioning", "Competing at the high school level"], "practice": {"days": "", "time": "", "place": ""}, "roster": [], "events": [{"id": "g1", "d": "2026-05-23", "t": "game", "title": "vs SoCal Takers", "at": "8:30 AM", "score": [42, 35]}, {"id": "g2", "d": "2026-05-23", "t": "game", "title": "vs RezRunnerz", "at": "10:20 AM", "score": [67, 53]}, {"id": "g3", "d": "2026-05-24", "t": "game", "title": "vs Our Way Basketball", "at": "11:15 AM", "score": [56, 47]}, {"id": "g4", "d": "2026-05-25", "t": "game", "title": "vs Cali Hogs", "at": "8:30 AM", "score": [55, 41]}, {"id": "g5", "d": "2026-05-25", "t": "game", "title": "vs Montana Valor", "at": "10:20 AM", "score": [38, 45]}], "fit": "full", "rosterOff": true}], "posts": []}
+{"teams": [{"id": "u9", "name": "HoopFarm 8–9U", "short": "8–9U", "coach": "", "img": "team89.jpg", "practice": {"days": "", "time": "", "place": ""}, "roster": [], "events": [], "focus": ["Ball handling and dribbling", "Defensive stance and footwork", "Passing and shooting form", "Fundamentals that build confidence"], "pos": "35%"}, {"id": "u12", "name": "HoopFarm 11–12U", "short": "11–12U", "coach": "", "img": "team1112.jpg", "practice": {"days": "", "time": "", "place": ""}, "roster": [], "events": [], "focus": ["Game-speed drills", "Skills in game scenarios", "Reading the defense and making decisions", "Team offense and defense"], "pos": "10%"}, {"id": "u16", "name": "HoopFarm 15–16U", "short": "15–16U", "division": "HS Division", "coach": "", "img": "team1516.jpg", "banner": "team1516_full.jpg", "pos": "38%", "active": true, "focus": ["Advanced skill work for high school players", "Game IQ: reads, spacing and decision making", "High-intensity drills and conditioning", "Competing at the high school level"], "practice": {"days": "", "time": "", "place": ""}, "roster": [], "events": [{"id": "g1", "d": "2026-05-23", "t": "game", "title": "vs SoCal Takers", "at": "8:30 AM", "score": [42, 35], "cat": "tournament", "tname": "Palm Springs Memorial Day Tournament"}, {"id": "g2", "d": "2026-05-23", "t": "game", "title": "vs RezRunnerz", "at": "10:20 AM", "score": [67, 53], "cat": "tournament", "tname": "Palm Springs Memorial Day Tournament"}, {"id": "g3", "d": "2026-05-24", "t": "game", "title": "vs Our Way Basketball", "at": "11:15 AM", "score": [56, 47], "cat": "tournament", "tname": "Palm Springs Memorial Day Tournament"}, {"id": "g4", "d": "2026-05-25", "t": "game", "title": "vs Cali Hogs", "at": "8:30 AM", "score": [55, 41], "cat": "tournament", "tname": "Palm Springs Memorial Day Tournament"}, {"id": "g5", "d": "2026-05-25", "t": "game", "title": "vs Montana Valor", "at": "10:20 AM", "score": [38, 45], "cat": "tournament", "tname": "Palm Springs Memorial Day Tournament"}], "fit": "full", "rosterOff": true}], "posts": []}
 </script>
 
 <script>
@@ -285,12 +286,13 @@ function art(t){if(t.fit==='full'&&t.banner&&/^[\w.-]+$/.test(t.banner))return `
   <path d="M147 69l5 16h16l5-16M152 70l3 15M168 70l-3 15M160 71v14" stroke="#fff" stroke-opacity=".6" fill="none"/>
   <text x="22" y="164" font-family="Anton,Impact,sans-serif" font-size="58" fill="#fff">${esc(t.short)}</text></svg>`}
 
+const ttl=x=>/^vs\b/i.test(String(x||'').trim())?'HoopFarm '+String(x).trim():String(x||'');
 function evRow(e,t,showTeam){
   const d=pd(e.d);let right=`<span class="tag ${e.t==='practice'?'g':''}">${esc(KIND[e.t]||'Game')}</span>`;
   if(e.score){const w=+e.score[0]>+e.score[1];right=`<div class="score ${w?'W':'L'}">${esc(e.score[0])}–${esc(e.score[1])}<small>${w?'Win':'Loss'}</small></div>`}
   const ed=owner?`<button class="ed" data-act="event" data-team="${esc(t.id)}" data-id="${esc(e.id)}">Edit</button>`:'';
   return `<div class="ev"><div class="date"><b>${d.getDate()}</b><span>${MON[d.getMonth()]} · ${DOW[d.getDay()]}</span></div>
-  <div><h3>${showTeam?esc(t.short)+' · ':''}${esc(e.title)}</h3><p>${esc(e.at)}</p></div><div class="right">${right}${ed}</div></div>`}
+  <div><h3>${showTeam?esc(t.short)+' · ':''}${esc(ttl(e.title))}</h3>${e.at?`<p>${esc(e.at)}</p>`:''}${e.cat==='tournament'?`<p class="evk">${esc(e.tname||'Tournament')}</p>`:e.cat==='weekly'?'<p class="evk">Weekly game</p>':''}</div><div class="right">${right}${ed}</div></div>`}
 
 function renderHome(){
   $('cards').innerHTML=DATA.teams.map(t=>{const off=t.active===false;return `<article class="cat${off?' off':''}"><div class="phw">${art(t)}${off?'<span class="na">Not active</span>':''}</div><div class="body">
@@ -358,11 +360,12 @@ async function commit(change){
   catch(e){DATA=JSON.parse(before);$('eerr').textContent=e.message||'Could not save.';$('eerr').hidden=false}
 }
 const evFields=(e,withScore)=>[
-  {k:'title',l:'Title',v:e.title||'',req:1},
+  {k:'title',l:'Opponent or title (e.g. vs Cali Hogs)',v:e.title||'',req:1},
   {k:'d',l:'Date',type:'date',v:e.d||todayStr,req:1,pair:1},{k:'t',l:'Type',type:'select',v:e.t||'game',opts:[['game','Game'],['practice','Practice'],['tournament','Tournament']],end:1},
-  {k:'at',l:'Details (home/away, time, gym)',v:e.at||''},
+  {k:'at',l:'Time / details (e.g. 8:30 AM · Home)',v:e.at||''},
+  {k:'cat',l:'Game type',type:'select',v:e.cat||'',opts:[['','None'],['weekly','Weekly game'],['tournament','Tournament']],pair:1},{k:'tname',l:'Tournament name',v:e.tname||'',end:1},
   ...(withScore?[{k:'s0',l:'Our score',type:'number',v:e.score?e.score[0]:'',pair:1},{k:'s1',l:'Their score',type:'number',v:e.score?e.score[1]:'',end:1}]:[])];
-function readEv(o,e){e.title=o.title;e.d=o.d;e.t=o.t;e.at=o.at;e.score=(o.s0!==undefined&&o.s0!==''&&o.s1!=='')?[+o.s0,+o.s1]:null}
+function readEv(o,e){e.title=o.title.replace(/^HoopFarm\s+(?=vs\b)/i,'');e.d=o.d;e.t=o.t;e.at=o.at;e.cat=o.cat;e.tname=o.cat==='tournament'?o.tname:'';e.score=(o.s0!==undefined&&o.s0!==''&&o.s1!=='')?[+o.s0,+o.s1]:null}
 
 document.addEventListener('click',ev=>{
   const b=ev.target.closest('[data-act]');
