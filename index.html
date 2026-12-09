@@ -92,7 +92,7 @@ background:linear-gradient(to bottom,rgba(10,40,120,.25) 0%,rgba(10,40,120,.35) 
 .napill{background:rgba(255,255,255,.18);border:1px solid rgba(255,255,255,.5);border-radius:99px;padding:2px 10px;font-size:13px;font-weight:700}
 .cat{background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column;transition:border-color .15s,box-shadow .15s}
 .cat:hover{border-color:var(--blue);box-shadow:0 10px 30px rgba(26,95,224,.12)}
-.ph{display:block;width:100%;aspect-ratio:16/9;border-bottom:3px solid var(--blue)}
+.ph{display:block;width:100%;aspect-ratio:4/3;border-bottom:3px solid var(--blue)}
 .photo{object-fit:cover;object-position:50% 45%;background:#0b2a7a}
 .cat .body{padding:20px 22px 22px;display:flex;flex-direction:column;flex:1}
 .cat h4{font-size:28px;margin-bottom:6px}
@@ -273,7 +273,7 @@ const metaBits=t=>[res(t).length?`<span>Record <b>${rec(t)}</b></span>`:'',t.ros
 const team=id=>DATA.teams.find(t=>t.id===id);
 function toast(m){const t=$('toast');t.textContent=m;t.hidden=false;clearTimeout(toast.h);toast.h=setTimeout(()=>t.hidden=true,2600)}
 
-function art(t){if(t.fit==='full'&&t.banner&&/^[\w.-]+$/.test(t.banner))return `<div class="ph full" style="--bg:url(${t.banner})"><img src="${t.banner}" alt="${esc(t.name)} players" loading="lazy"></div>`;if(t.img&&/^[\w.-]+$/.test(t.img))return `<img class="ph photo" src="${t.img}" alt="${esc(t.name)} players on the court" loading="lazy">`;return `<svg class="ph" viewBox="0 0 320 180" role="img" aria-label="${esc(t.name)}">
+function art(t){if(t.fit==='full'&&t.banner&&/^[\w.-]+$/.test(t.banner))return `<img class="ph photo" style="object-position:50% 46%" src="${t.banner}" alt="${esc(t.name)} players" loading="lazy">`;if(t.img&&/^[\w.-]+$/.test(t.img))return `<img class="ph photo" src="${t.img}" alt="${esc(t.name)} players on the court" loading="lazy">`;return `<svg class="ph" viewBox="0 0 320 180" role="img" aria-label="${esc(t.name)}">
   <defs><radialGradient id="g${esc(t.id)}" cx="50%" cy="100%" r="90%"><stop offset="0" stop-color="#2f6ff0"/><stop offset=".65" stop-color="#0d2f86"/><stop offset="1" stop-color="#07123a"/></radialGradient></defs>
   <rect width="320" height="180" fill="url(#g${esc(t.id)})"/>
   <g fill="none" stroke="#fff" stroke-opacity=".35" stroke-width="1.5"><path d="M30 180v-40a130 62 0 0 1 260 0v40"/><rect x="115" y="110" width="90" height="70"/><path d="M130 110a30 30 0 0 1 60 0"/></g>
