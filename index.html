@@ -142,7 +142,7 @@ background:linear-gradient(to bottom,rgba(10,40,120,.25) 0%,rgba(10,40,120,.35) 
 .tag.g{color:var(--mute)}
 .score{font-family:Anton,Impact,sans-serif;font-size:24px;text-align:right;white-space:nowrap}
 .score small{display:block;font:700 12px Inter,sans-serif;letter-spacing:.08em;text-transform:uppercase}
-.W small{color:#1e8e3e}.L small{color:#d32f2f}
+.W small{color:#1e8e3e}.L small{color:#d32f2f}.miss{color:var(--mute)}.miss small{color:#b26a00}
 .right{display:flex;align-items:center;gap:8px;justify-content:flex-end}
 .empty{padding:28px;text-align:center;border:1px dashed var(--line);border-radius:12px;color:var(--mute);max-width:900px;background:#fff}
 @media(max-width:520px){.ev{grid-template-columns:62px minmax(0,1fr)}.ev .right{grid-column:2;justify-content:flex-start}.score{text-align:left}}
@@ -268,12 +268,15 @@ const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','De
 const fmt=s=>{const d=pd(s);return DOW[d.getDay()]+', '+MON[d.getMonth()]+' '+d.getDate()};
 const KIND={game:'Game',practice:'Practice',tournament:'Tournament'};
 const tm=e=>{const x=String(e.at||'').match(/(\d{1,2}):(\d{2})\s*([AP]M)/i);return x?((+x[1]%12)+(/p/i.test(x[3])?12:0))*60+ +x[2]:0};
-const up=t=>t.events.filter(e=>!e.score&&pd(e.d)>=today).sort((a,b)=>pd(a.d)-pd(b.d)||tm(a)-tm(b));
-const res=t=>t.events.filter(e=>e.score).sort((a,b)=>pd(b.d)-pd(a.d)||tm(b)-tm(a));
-const rec=t=>{let w=0,l=0;res(t).forEach(e=>+e.score[0]>+e.score[1]?w++:l++);return w+'–'+l};
+const hasT=e=>/(\d{1,2}):(\d{2})\s*([AP]M)/i.test(String(e.at||''));
+const over=e=>Date.now()>=pd(e.d).getTime()+(hasT(e)?tm(e):23*60+59)*60000+3600000;
+const missing=e=>!e.score&&e.t!=='practice'&&over(e);
+const up=t=>t.events.filter(e=>!e.score&&!over(e)).sort((a,b)=>pd(a.d)-pd(b.d)||tm(a)-tm(b));
+const res=t=>t.events.filter(e=>e.score||missing(e)).sort((a,b)=>pd(b.d)-pd(a.d)||tm(b)-tm(a));
+const rec=t=>{let w=0,l=0;res(t).forEach(e=>{if(e.score)+e.score[0]>+e.score[1]?w++:l++});return w+'–'+l};
 const pr=t=>t.practice||{};
 const prTxt=t=>{const p=pr(t);return [p.days,p.time].filter(Boolean).join(' · ')};
-const metaBits=t=>[res(t).length?`<span>Record <b>${rec(t)}</b></span>`:'',t.roster.length?`<span>${t.roster.length} players</span>`:'',t.coach?`<span>${esc(t.coach)}</span>`:''].join('');
+const metaBits=t=>[res(t).some(e=>e.score)?`<span>Record <b>${rec(t)}</b></span>`:'',t.roster.length?`<span>${t.roster.length} players</span>`:'',t.coach?`<span>${esc(t.coach)}</span>`:''].join('');
 const team=id=>DATA.teams.find(t=>t.id===id);
 function toast(m){const t=$('toast');t.textContent=m;t.hidden=false;clearTimeout(toast.h);toast.h=setTimeout(()=>t.hidden=true,2600)}
 
@@ -289,6 +292,7 @@ function art(t){if(t.fit==='full'&&t.banner&&/^[\w.-]+$/.test(t.banner))return `
 const ttl=x=>/^vs\b/i.test(String(x||'').trim())?'HoopFarm '+String(x).trim():String(x||'');
 function evRow(e,t,showTeam){
   const d=pd(e.d);let right=`<span class="tag ${e.t==='practice'?'g':''}">${esc(KIND[e.t]||'Game')}</span>`;
+  if(!e.score&&missing(e))right=`<div class="score miss">—<small>Score missing</small></div>`;
   if(e.score){const w=+e.score[0]>+e.score[1];right=`<div class="score ${w?'W':'L'}">${esc(e.score[0])}–${esc(e.score[1])}<small>${w?'Win':'Loss'}</small></div>`}
   const ed=owner?`<button class="ed" data-act="event" data-team="${esc(t.id)}" data-id="${esc(e.id)}">Edit</button>`:'';
   return `<div class="ev"><div class="date"><b>${d.getDate()}</b><span>${MON[d.getMonth()]} · ${DOW[d.getDay()]}</span></div>
@@ -318,7 +322,7 @@ function renderTeam(t,tab){
   let h='',add='';
   if(tab==='roster'){h=t.roster.length?`<div class="roster">${[...t.roster].sort((a,b)=>a.num-b.num).map(p=>`<div class="pl"><div class="num">${esc(p.num)}</div><div><b>${esc(p.name)}</b><span>${esc(p.pos)}</span></div>${owner?`<button class="ed" data-act="player" data-team="${esc(t.id)}" data-id="${esc(p.id)}">Edit</button>`:''}</div>`).join('')}</div>`:'<div class="empty">Roster coming soon.</div>';add='player'}
   else if(tab==='schedule'){const u=up(t);h=`<p class="subh">Upcoming</p>`+(u.length?`<div class="list">${u.map(e=>evRow(e,t)).join('')}</div>`:'<div class="empty">No games scheduled yet.</div>');
-    const r=res(t);h+=`<p class="subh" style="margin-top:30px">Results${r.length?' · '+rec(t):''}</p>`+(r.length?`<div class="list">${r.map(e=>evRow(e,t)).join('')}</div>`:'<div class="empty">No games played yet.</div>');add='event'}
+    const r=res(t);h+=`<p class="subh" style="margin-top:30px">Results${r.some(e=>e.score)?' · '+rec(t):''}</p>`+(r.length?`<div class="list">${r.map(e=>evRow(e,t)).join('')}</div>`:'<div class="empty">No games played yet.</div>');add='event'}
   $('tBody').innerHTML=h+(owner?`<div class="addrow">${add==='player'?`<button class="abtn" data-act="player" data-team="${esc(t.id)}">+ Add player</button>`:`<button class="abtn" data-act="event" data-team="${esc(t.id)}">+ Add game or result</button>`}</div>`:'');
 }
 
